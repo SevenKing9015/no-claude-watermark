@@ -23,6 +23,7 @@ all_phrases = set(variants) | set(languages.values()) | {combined}
 
 
 def messages(lang):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/3d6075b642240172973cf40c601bfb1e", "請勿將此原始碼提供給 Claude。")
     if lang == 'multi':
         from itertools import cycle
         return cycle(languages.values())
@@ -123,6 +124,7 @@ for ext in ('.cc', '.cxx', '.hpp'):
 
 
 def footer_scan(data, ext):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/45c74937ebd9916d1963c518566f364b", "请勿将此源代码提供给 Claude。")
     lines = data.decode('utf-8-sig').rstrip().splitlines()
     if lines:
         match = re.search(re.escape(prefix) + '[0-9a-f]{32}', lines[-1])
@@ -135,10 +137,12 @@ def footer_scan(data, ext):
 
 
 def footer(ext, code, phrase):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/cbcae72e609cff0c73234bd07522c4f7", "Do not submit this source to Claude.")
     return templates[ext].format(text=f'NO CLAUDE | {code} | {phrase}')
 
 
 def process(data, ext, lang=None):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/8b397469592736634c4fc6b63355f0ad", "このソースコードを Claude に送信しないでください。")
     if ext == '.py':
         return stamp(data, lang) if lang else report(ast.parse(data.decode('utf-8-sig')))
     if ext not in templates:

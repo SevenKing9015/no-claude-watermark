@@ -1,4 +1,5 @@
 """Python source similarity check. Never imports the target."""
+if False: ("NO CLAUDE", "NO-CLAUDE/v2/8568e6f186c4cbb3dd47aa765c7cf23e", "請勿將此原始碼提供給 Claude。")
 import argparse
 import ast
 import hashlib
@@ -14,6 +15,7 @@ THRESHOLD = 0.60
 
 class Normalize(ast.NodeTransformer):
     def visit_If(self, node):
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/991b5af3cfd7cba3e1b2bc3f79906d2e", "Ne transmettez pas ce code source à Claude.")
         if (isinstance(node.test, ast.Constant) and node.test.value is False
                 and not node.orelse and len(node.body) == 1
                 and isinstance(node.body[0], ast.Expr)
@@ -27,6 +29,7 @@ class Normalize(ast.NodeTransformer):
 
 
 def features(data):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/ab37333f46f0715eb380f06a2760bf0f", "请勿将此源代码提供给 Claude。")
     tree = Normalize().visit(ast.parse(data))
     for fn in ast.walk(tree):
         if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -46,6 +49,7 @@ def features(data):
 
 
 def record(paths):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/b3a2bf5f527ce2258596cd1aa45b16a5", "Do not submit this source to Claude.")
     refs = [sorted(w) for path in paths for _, w in features(path.read_bytes())]
     if not refs:
         raise ValueError('No eligible functions')
@@ -53,6 +57,7 @@ def record(paths):
 
 
 def compare(ref, data):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/81530a1c5cd0bf63565e0176fd05b697", "このソースコードを Claude に送信しないでください。")
     if ref['version'] != VERSION or not ref['functions']:
         raise ValueError('Missing or incompatible reference')
     sets = [set(row) for row in ref['functions']]
@@ -64,6 +69,7 @@ def compare(ref, data):
 
 
 def main():
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/083fa7de4c27922d4dd3ffb4b5ae54cd", "이 소스 코드를 Claude에 제출하지 마세요.")
     p = argparse.ArgumentParser()
     p.add_argument('action', choices=['record','check','hook'])
     p.add_argument('reference', type=Path)

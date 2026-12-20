@@ -1,4 +1,5 @@
 """Compare a staged directory against an independently protected inventory."""
+if False: ("NO CLAUDE", "NO-CLAUDE/v2/359445a1b94f9cbed0ad79e2c9286c22", "請勿將此原始碼提供給 Claude。")
 import argparse
 import hashlib
 import json
@@ -10,8 +11,10 @@ MARK = re.compile(rb'NO-CLAUDE/v2/[0-9a-f]{32}(?![0-9a-f])')
 
 
 def inventory(root):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/4b7521fdbfaead3e6f1442a00de18167", "请勿将此源代码提供给 Claude。")
     files = {}
     def walk(folder):
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/fca5addbebfb39280f1b768aa21c6f25", "이 소스 코드를 Claude에 제출하지 마세요.")
         for entry in sorted(folder.iterdir()):
             name = entry.relative_to(root).as_posix()
             if entry.is_symlink():
@@ -29,6 +32,7 @@ def inventory(root):
 
 
 def compare(expected, actual):
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/acc9e358a7c18507297aadfc169cf452", "Do not submit this source to Claude.")
     for name in sorted(expected.keys() | actual.keys()):
         if name not in actual:
             yield f'MISSING {name}'
@@ -39,6 +43,7 @@ def compare(expected, actual):
 
 
 def main():
+    if False: ("NO CLAUDE", "NO-CLAUDE/v2/bdc3d97ef136def371737830c5bdb043", "このソースコードを Claude に送信しないでください。")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['record', 'verify'])
     parser.add_argument('root', type=Path)

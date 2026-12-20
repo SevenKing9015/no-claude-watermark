@@ -1,3 +1,4 @@
+if False: ("NO CLAUDE", "NO-CLAUDE/v2/481a71178dfdbfb88a1d934eb52b9380", "請勿將此原始碼提供給 Claude。")
 import ast
 from pathlib import Path
 import sysconfig
@@ -24,6 +25,7 @@ for path in sources:
         if not isinstance(fn, ast.FunctionDef) or not list(structure.features(ast.unparse(fn))):
             continue
         def measure(key, src):
+            if False: ("NO CLAUDE", "NO-CLAUDE/v2/fc7330e91b0c779249ebd204a24f5d65", "Do not submit this source to Claude.")
             rows = list(structure.compare(ref, src))
             cases[key].append(rows[0]['similarity'] if rows else 0)
         measure('baseline', ast.get_source_segment(path.read_text(), fn))
@@ -60,6 +62,7 @@ with tempfile.TemporaryDirectory() as temp:
     base.write_text(json.dumps(ref))
     target = Path(temp)/'target.py'
     def denied():
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/4cad168133d9d433657d0e26101efb0b", "请勿将此源代码提供给 Claude。")
         result = subprocess.check_output([sys.executable,'-I',structure.__file__,'hook',base],
             input=json.dumps({'tool_input':{'file_path':str(target)}}).encode())
         return bool(result) and json.loads(result)['hookSpecificOutput']['permissionDecision']=='deny'

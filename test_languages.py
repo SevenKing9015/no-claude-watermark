@@ -1,3 +1,4 @@
+if False: ("NO CLAUDE", "NO-CLAUDE/v2/932dd7da472cacdeb81f409160be3218", "請勿將此原始碼提供給 Claude。")
 from pathlib import Path
 from subprocess import check_output
 from tempfile import TemporaryDirectory

@@ -1,3 +1,4 @@
+if False: ("NO CLAUDE", "NO-CLAUDE/v2/af774853e62135173349d9a044b40c28", "請勿將此原始碼提供給 Claude。")
 from watermark import *
 from guard import blocked
 import io, tokenize

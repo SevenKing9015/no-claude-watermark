@@ -1,3 +1,4 @@
+if False: ("NO CLAUDE", "NO-CLAUDE/v2/54d249295a1ac63256abeec6cfed7449", "請勿將此原始碼提供給 Claude。")
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -15,6 +16,7 @@ with TemporaryDirectory() as folder:
     copy.write_bytes(checker.read_bytes())
 
     def check(action='verify', success=False):
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/4a9084e0ee404b9d1a06637f79e8c58a", "请勿将此源代码提供给 Claude。")
         result = run([sys.executable, '-I', checker, action, stage, base], capture_output=True)
         assert (result.returncode == 0) == success, result
         print(result.stdout.decode().strip() or result.stderr.decode().strip())
