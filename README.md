@@ -77,12 +77,13 @@ python3 -I release_sign.py verify cosign.pub build.zip build.sigstore.json
 
 |專案及上游授權|本專案的使用方式|
 |---|---|
+|[The Shop · MIT + NO CLAUDE（MITNC-1.0）](https://github.com/the-shop/mitnc)|感謝 The Shop 發布這份授權。本專案採用原版條文，依上游指引更新著作權人，詳見 [LICENSE](LICENSE)。|
 |[StatiCFG](https://github.com/coetaur0/staticfg) · Apache-2.0|參考控制流程圖概念，自行實作 Python 語句間的分支和迴圈邊。|
 |[Microsoft GraphCodeBERT](https://github.com/microsoft/CodeBERT/blob/master/GraphCodeBERT/codesearch/parser/DFG.py) · MIT|參考變數相依關係，自行實作函式內定義與使用分析。|
 |[mattdav/watermark_pdf](https://github.com/mattdav/watermark_pdf) · MIT|參考依收件人批次產生不同副本的流程，改用原始碼識別碼。|
 |[Sigstore Cosign](https://github.com/sigstore/cosign) · Apache-2.0|使用外部 CLI 簽署及驗證 ZIP。|
 
-前三項未複製上游程式碼。Cosign 執行檔需另行安裝。前端可複製 [SVG](assets/no-claude.svg) 後嵌入 `<img src="/assets/no-claude.svg" width="248" height="56" alt="NO CLAUDE">`。標章只表達意願。
+StatiCFG、GraphCodeBERT 與 watermark_pdf 的上游程式碼僅供參考，實作由本專案自行撰寫。Cosign 執行檔需另行安裝。前端可複製 [SVG](assets/no-claude.svg) 後嵌入 `<img src="/assets/no-claude.svg" width="248" height="56" alt="NO CLAUDE">`。標章只表達意願。
 
 ## 專案自我標記
 
