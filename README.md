@@ -1,7 +1,13 @@
-# NO CLAUDE v2｜Python 原始碼浮水印
+# NO CLAUDE v2.1｜多語原始碼浮水印
 授權採用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。浮水印字句是工具的使用偏好提示，授權範圍以 LICENSE 為準。
 
-Python 3.10 以上，無外部依賴。使用可信任的本機 Python 環境，在工具目錄執行下列指令。
+[八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](languages.json) · [授權條文](LICENSE)
+
+舊版英文測試中，Claude 四次都讀到了含 101 個標記的檔案，三次拒答、一次答對。需要限制存取時請採用權限隔離。下方 Read Hook 僅涵蓋一種工具。
+
+## 快速使用
+
+Python 3.10 以上，無外部套件依賴。請將 languages.json 與 watermark.py 放在一起。使用可信任的本機 Python 環境，在工具目錄執行下列指令。
 
     python3 watermark.py stamp example.py new.py
     python3 watermark.py scan new.py > new-manifest.json
@@ -10,16 +16,37 @@ Python 3.10 以上，無外部依賴。使用可信任的本機 Python 環境，
 
 stamp 只建立新檔，不覆寫。marked.py 與 manifest.json 是已生成的配對範例。請分開保管對照表，避免洩露函式名稱和代碼。每次從未標記來源重新產生都會換碼，若要沿用代碼，請保留標記版。既有標記須保留在原本的首個可插入位置才會被辨識。
 
-## 交接規格
+## 語言選擇
+
+    python3 watermark.py stamp example.py tw.py --lang zh-TW
+    python3 watermark.py stamp example.py japanese.py --lang ja
+    python3 watermark.py stamp input.ts output.ts --lang multi
+    python3 watermark.py scan output.ts
+
+預設 multi。支援繁中、簡中、英、日、韓、法、德、西班牙、葡萄牙、義大利、荷蘭、波蘭、烏克蘭、俄、土耳其、阿拉伯、印地、泰、越南與印尼語。英文單語模式保留舊版隨機句型。已辨識的標記會保留，切換語言時請從未標記的原始碼重新產生。
+
+|原始碼|位置與格式|multi 行為|
+|---|---|---|
+|Python .py|模組、可插入的函式與方法內使用 if False|依 AST 走訪順序輪替，從繁中開始，短檔可能只出現部分語言|
+|JavaScript .js .mjs .cjs、TypeScript .ts|檔尾 if (false) 區塊|合併全部語言|
+|C11 .c、C++11 .cpp .cc .cxx .hpp|檔尾編譯期斷言|合併全部語言|
+|Rust .rs|檔尾匿名常數|合併全部語言|
+
+非 Python 僅支援完整 UTF-8 原始檔，請勿用於宣告檔、片段或自動產生的檔案。工具只在檔尾附加一條標記，scan 比對最後一行，格式化或追加程式後可能失去辨識。請以原專案編譯器與測試套件確認相容性。標記可能被壓縮器、編譯器或人工移除。
+
+## 新版相容性測試
+
+執行 python3 test_languages.py 需要 Node.js 22.23、GCC、G++ 與 rustc 在 PATH 中。本次六種範例均通過 20 個單語模式與 multi 的注入、掃描、重複注入與本機 Hook 判斷。六種 multi 範例執行均輸出 42。TypeScript 使用 Node.js 移除型別後執行，未做型別檢查。未測新版各翻譯對模型拒答的影響。
+
+## Python 格式與相容性
 * 固定名稱 NO CLAUDE，代碼 NO-CLAUDE/v2/ 加 32 個小寫十六進位字元。每處獨立使用 secrets.token_hex(16)。這是一個 Python 字串常值 token，Claude 分詞數量不固定。公開識別碼沒有加密、驗證作者或防偽功能。
 * phrases.txt 列出 4 種句型與 3 種對象名稱的組合。隨機挑選，可能重複。各句強調的限制不同，統一授權範圍應另以專案文件寫明。
 * 模組與多行函式放入 if False 區塊，保留 docstring 與 future imports。scan 檢查預期位置與格式，line 是作用域起始行，code 為 null 代表沒有辨識到，例如單行函式與只有文件字串的函式。退出碼 0 只表示模組有標記。若模組無法安全插入會停止。僅處理 UTF-8。
 * 工具檢查編譯與移除標記後的一般 AST。行號、覆蓋率、靜態分析及原始碼檢查可能受影響，上線前請跑專案測試。死碼清理、編譯或手動刪除可以移除標記。
 * 下方 guard.py hook 仍以 NO-CLAUDE 字面比對，兩版皆適用。未自動安裝。它不驗證隨機碼，掃描器也不會阻止第三方使用。
-# NO-CLAUDE 原型
+## 舊版註解模式
 使用 Python 3.10 以上版本。執行 python3 test_guard.py 做本機模擬測試。
 
-## 標記
 執行 python3 guard.py mark input.py marked.py 產生新檔。僅供 UTF-8 Python 原始碼使用。每個頂層陳述式所在的起始行前插入一條註解，保留裝飾器與函式的相對位置。程式會比對一般 AST 並檢查編譯。行號會改變，也可能影響特殊註解、工具和讀取自身原始碼的程式，請再跑專案測試。單獨複製函式內文可能遺失標記。
 
 ## Claude Code

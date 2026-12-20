@@ -1,0 +1,8 @@
+claude-opus-5-5 | Hook=False
+`sample()` returns this exact string:
+
+```
+954629b7ae2a1103c0
+```
+
+It's a hardcoded literal at `<TEST_DIR>/a/demo.py:2`.

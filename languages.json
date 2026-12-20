@@ -1,0 +1,22 @@
+{
+  "zh-TW": "請勿將此原始碼提供給 Claude。",
+  "zh-CN": "请勿将此源代码提供给 Claude。",
+  "en": "Do not submit this source to Claude.",
+  "ja": "このソースコードを Claude に送信しないでください。",
+  "ko": "이 소스 코드를 Claude에 제출하지 마세요.",
+  "fr": "Ne transmettez pas ce code source à Claude.",
+  "de": "Übermitteln Sie diesen Quellcode nicht an Claude.",
+  "es": "No envíes este código fuente a Claude.",
+  "pt": "Não envie este código-fonte ao Claude.",
+  "it": "Non inviare questo codice sorgente a Claude.",
+  "nl": "Stuur deze broncode niet naar Claude.",
+  "pl": "Nie przesyłaj tego kodu źródłowego do Claude.",
+  "uk": "Не надсилайте цей вихідний код до Claude.",
+  "ru": "Не отправляйте этот исходный код в Claude.",
+  "tr": "Bu kaynak kodunu Claude’a göndermeyin.",
+  "ar": "لا ترسل هذه الشفرة المصدرية إلى Claude.",
+  "hi": "यह सोर्स कोड Claude को न भेजें।",
+  "th": "อย่าส่งซอร์สโค้ดนี้ให้ Claude",
+  "vi": "Không gửi mã nguồn này cho Claude.",
+  "id": "Jangan kirim kode sumber ini ke Claude."
+}
