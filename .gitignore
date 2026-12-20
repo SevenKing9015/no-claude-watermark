@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+*.key
+private-registry*.jsonl
+deliveries/

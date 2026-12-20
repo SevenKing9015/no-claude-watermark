@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="56" viewBox="0 0 248 56" role="img" aria-labelledby="title desc">
+  <title id="title">NO CLAUDE</title>
+  <desc id="desc">A coral shield with a diagonal slash. Please do not submit this source to Claude.</desc>
+  <rect x="1" y="1" width="246" height="54" rx="12" fill="#101722" stroke="#465261" stroke-width="2"/>
+  <g fill="none" stroke="#ff896e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M29 10 44 16V26Q44 38 29 46 14 38 14 26V16Z"/>
+    <path d="m21 36 16-17"/>
+  </g>
+  <path d="M55 14V42" stroke="#414e5c" stroke-width="1.5"/>
+  <g fill="none" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="round">
+    <path stroke="#ff896e" d="M70 37V19L82 37V19 M94 19H100Q104 19 104 23V33Q104 37 100 37H94Q90 37 90 33V23Q90 19 94 19Z"/>
+    <path stroke="#f7fafc" d="M131 19H123Q119 19 119 23V33Q119 37 123 37H131 M139 19V37H149 M156 37L163 19L170 37M159 31H167 M177 19V33Q177 37 181 37H185Q189 37 189 33V19 M198 19V37H204Q211 37 211 30V26Q211 19 204 19Z M232 19H220V37H232 M220 28H230"/>
+  </g>
+</svg>

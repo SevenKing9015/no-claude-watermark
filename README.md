@@ -1,17 +1,80 @@
-# NO CLAUDE v3.0｜多語原始碼浮水印與 Python 結構指紋
+# NO CLAUDE v4.0｜多語原始碼浮水印與 Python 結構指紋
 授權採用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。浮水印字句是工具的使用偏好提示，授權範圍以 LICENSE 為準。
 
 [八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](languages.json) · [授權條文](LICENSE)
 
 舊版英文測試中，Claude 四次都讀到了含 101 個標記的檔案，三次拒答、一次答對。需要限制存取時請採用權限隔離。下方 Read Hook 僅涵蓋一種工具。
 
-## v3.0.1 專案自我標記
+![NO CLAUDE](assets/no-claude.svg)
 
-本專案已用自己的工具標記 10 個 Python 工具與測試檔。執行 `python3 test_self.py` 可檢查所有指定位置都有標記、代碼不重複，且再標記一次不改變檔案。這項測試無法驗證原始代碼是否遭替換。安裝 Read Hook 後，這些工具原始碼本身也會被拒讀。
+## v4.0 使用與升級
+
+**請用可信原始檔重建 v3 的結構指紋基準。** v4 改用 shape-2，忽略部分不改變判斷結果的語法變體。舊基準不能直接沿用。v2 標記和既有 stamp、scan 仍可使用。
+
+以 v3.0.1 的四個原檔各自對應到同一批改寫副本，舊版在 0.60 門檻下命中 0/18 個可評估函式，新版命中 18/18，最低相似度 0.9552。基準合併四個原檔，以各函式的最佳匹配計分。這是已知樣本的回歸測試，不能推算未知改寫的命中率。未公開測試者的私人紀錄。
+
+### 工作階段限制
+
+若要禁止工具讀取，從乾淨目錄開啟獨立的 Claude Code 工作階段，指定受保護的絕對路徑。範例適用 POSIX shell。
+
+```sh
+claude --strict-mcp-config --setting-sources '' --settings /trusted/profiles/no-tools.posix.json
+```
+
+這份選用設定透過 [PreToolUse](https://code.claude.com/docs/en/hooks) 拒絕所有觸發該事件的工具，連無關工作也會受限。未自動安裝。Claude Code 2.1.353 的三次測試均表明作者授權，單獨及同時開放 Read、Bash 時四次呼叫均被擋。它不清除已有對話、不攔截直接貼上的內容，也不能限制其他客戶端或公開 GitHub 的存取。使用者可移除自己控制的設定。敏感資料應由獨立帳號、檔案系統或服務權限隔離。
+
+### Python 控制流與資料流
+
+```sh
+python3 -I flow.py record flow.json guard.py
+python3 -I flow.py check flow.json guard.py
+```
+
+每個候選函式會列出同一個最佳參考函式的控制流 cfg 與資料流 dfg 相似度。分數為邊集合的 Jaccard 相似度，兩者皆空時為 null。low_evidence 表示候選邊數較少。這是獨立的複核工具，不會自動封鎖檔案。控制流涵蓋分支、迴圈、跳出與返回。資料流追蹤函式內參數與區域變數定義可能到達的讀取點。例外、match、別名、閉包與跨函式呼叫未完整建模，插入語句可能改變節點編號。
+
+### 個別副本與追溯
+
+```sh
+python3 -I copies.py issue example.py private-registry.jsonl deliveries teamA teamB
+python3 -I copies.py trace private-registry.jsonl deliveries/<copy-id>/example.py
+```
+
+以輸出的隨機目錄名取代 <copy-id>。每次處理單一檔案，六種支援格式均可用。只交付對應目錄中的檔案並附原授權。每個副本有新的隨機標記，代稱僅寫入本機對照表及命令輸出。請使用代稱並保護表格及終端紀錄，勿上傳。exact 表示完整檔案雜湊相同。識別碼可能被複製、混合或刪除，結果不能單獨作為歸責證據。
+
+### 驗證發布檔
+
+使用 Cosign 3.1.7，下載 Release 的專案 ZIP、.sigstore.json 與 v4.0.0.pub。先由獨立可信管道核對公鑰檔的 SHA-256，再使用已信任的驗證工具。GitHub 自動產生的 Source code 壓縮檔不在簽章範圍。
+
+```sh
+sha256sum v4.0.0.pub
+cosign verify-blob --key v4.0.0.pub --rekor-threshold=0 --timestamp-threshold=0 --bundle no-claude-v4.0.0.sigstore.json no-claude-v4.0.0.zip
+```
+
+公鑰檔 SHA-256 為 `9ca730c921f9cb9190afea3a7069b7b5bd8604c0852be691f070d268c8fd0faa`。這是單次發行金鑰，未使用透明日誌、時間戳或 GitHub 身分憑證。隨附公鑰本身不能證明發行人身分。可用自己的 Cosign 金鑰執行以下本機流程。
+
+```sh
+python3 -I release_sign.py sign /private/cosign.key build.zip build.sigstore.json
+python3 -I release_sign.py verify cosign.pub build.zip build.sigstore.json
+```
+
+### 參考專案與致謝
+
+|專案及上游授權|本專案的使用方式|
+|---|---|
+|[StatiCFG](https://github.com/coetaur0/staticfg) · Apache-2.0|參考控制流程圖概念，自行實作 Python 語句間的分支和迴圈邊。|
+|[Microsoft GraphCodeBERT](https://github.com/microsoft/CodeBERT/blob/master/GraphCodeBERT/codesearch/parser/DFG.py) · MIT|參考變數相依關係，自行實作函式內定義與使用分析。|
+|[mattdav/watermark_pdf](https://github.com/mattdav/watermark_pdf) · MIT|參考依收件人批次產生不同副本的流程，改用原始碼識別碼。|
+|[Sigstore Cosign](https://github.com/sigstore/cosign) · Apache-2.0|使用外部 CLI 簽署及驗證 ZIP。|
+
+前三項未複製上游程式碼。Cosign 執行檔需另行安裝。前端可複製 [SVG](assets/no-claude.svg) 後嵌入 `<img src="/assets/no-claude.svg" width="248" height="56" alt="NO CLAUDE">`。標章只表達意願。
+
+## 專案自我標記
+
+本專案已用自己的工具標記 14 個 Python 工具與測試檔。執行 `python3 test_self.py` 可檢查所有指定位置都有標記、代碼不重複，且再標記一次不改變檔案。這項測試無法驗證原始代碼是否遭替換。安裝 Read Hook 後，這些工具原始碼本身也會被拒讀。
 
 保留 example.py 作為未標記輸入，marked.py 與 manifest.json 保留配對，results/ 下的歷史測試資料維持原樣。
 
-[四個後續方向與 GitHub 參考](research/references.md)
+[初期研究與 GitHub 參考](research/references.md)
 
 ## v3.0 結構指紋
 

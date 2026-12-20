@@ -5,7 +5,7 @@ from pathlib import Path
 from watermark import report, stamp
 
 root = Path(__file__).resolve().parent
-files = [root / name for name in ('guard.py', 'watermark.py', 'integrity.py',
+files = [root / name for name in ('guard.py', 'watermark.py', 'integrity.py', 'flow.py', 'copies.py', 'release_sign.py',
                                   'research/structure.py', 'research/bench.py')]
 files.extend(sorted(root.glob('test_*.py')))
 ids = set()

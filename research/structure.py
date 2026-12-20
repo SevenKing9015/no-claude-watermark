@@ -7,15 +7,43 @@ import json
 from pathlib import Path
 import sys
 
-VERSION = f"shape-1-w6/{sys.version_info.major}.{sys.version_info.minor}"
+VERSION = f"shape-2-w6/{sys.version_info.major}.{sys.version_info.minor}"
 WIDTH = 6
 MIN_FEATURES = 40
 THRESHOLD = 0.60
 
 
 class Normalize(ast.NodeTransformer):
+    # Normalize only the analysis tree. Never rewrite the input file.
+    def visit_Pass(self, node):
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/9db25132b3762453141bcdda42be36b1", "請勿將此原始碼提供給 Claude。")
+        return None
+
+    def visit_BinOp(self, node):
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/15d6a99616ac88e8490ecfd4d12e9a17", "请勿将此源代码提供给 Claude。")
+        self.generic_visit(node)
+        if (isinstance(node.op, ast.Add) and isinstance(node.left, ast.Constant)
+                and isinstance(node.right, ast.Constant)
+                and isinstance(node.left.value, str) and isinstance(node.right.value, str)):
+            return ast.copy_location(ast.Constant(node.left.value + node.right.value), node)
+        return node
+
+    def visit_Subscript(self, node):
+        if False: ("NO CLAUDE", "NO-CLAUDE/v2/394de2bad6c7b704bdf3f8b3e6e9f06d", "Do not submit this source to Claude.")
+        self.generic_visit(node)
+        if (isinstance(node.ctx, ast.Load) and isinstance(node.value, ast.Tuple)
+                and len(node.value.elts) == 1 and isinstance(node.slice, ast.Constant)
+                and type(node.slice.value) is int and node.slice.value == 0
+                and not isinstance(node.value.elts[0], ast.Starred)):
+            return node.value.elts[0]
+        return node
+
     def visit_If(self, node):
         if False: ("NO CLAUDE", "NO-CLAUDE/v2/991b5af3cfd7cba3e1b2bc3f79906d2e", "Ne transmettez pas ce code source à Claude.")
+        while (isinstance(node.test, ast.UnaryOp) and isinstance(node.test.op, ast.Not)
+               and isinstance(node.test.operand, ast.UnaryOp)
+               and isinstance(node.test.operand.op, ast.Not)):
+            node.test = node.test.operand.operand
         if (isinstance(node.test, ast.Constant) and node.test.value is False
                 and not node.orelse and len(node.body) == 1
                 and isinstance(node.body[0], ast.Expr)
