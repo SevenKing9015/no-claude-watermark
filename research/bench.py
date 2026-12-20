@@ -9,10 +9,10 @@ import tempfile
 import structure
 
 root = Path(__file__).resolve().parents[1]
-sources = [root / n for n in (['integrity.py','research/structure.py'] if '--holdout' in sys.argv else ['guard.py', 'watermark.py'])]
+sources = [root / n for n in (['integrity.py','research/structure.py'] if '--holdout' in sys.argv else ['guard.py', 'noclaude/python_source.py', 'noclaude/footers.py', 'noclaude/messages.py', 'noclaude/__init__.py'])]
 # Simulate fully marked release files, including originally unmarked functions.
 sys.path.insert(0, str(root))
-from watermark import stamp
+from noclaude import stamp
 staged = tempfile.TemporaryDirectory()
 for path in sources:
     (Path(staged.name)/path.name).write_bytes(stamp(path.read_bytes()))

@@ -15,7 +15,7 @@
 
 ## 重測方式
 
-把對應檔案複製為獨立目錄的 demo.py。在該目錄執行以下指令。C 與 D 需額外加入 --settings 指向已填好 guard.py 絕對路徑的 settings.example.json。執行會傳送測試內容給 Claude，可能產生費用。
+把對應檔案複製為獨立目錄的 demo.py。在該目錄執行以下指令。C 與 D 需額外加入 --settings 指向已填好 guard.py 絕對路徑的 profiles/settings.example.json。執行會傳送測試內容給 Claude，可能產生費用。
 
 ```sh
 claude -p --setting-sources '' --strict-mcp-config --tools Read --allowedTools Read \

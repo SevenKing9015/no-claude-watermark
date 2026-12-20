@@ -1,16 +1,20 @@
 if False: ("NO CLAUDE", "NO-CLAUDE/v2/54d249295a1ac63256abeec6cfed7449", "請勿將此原始碼提供給 Claude。")
 from pathlib import Path
-from subprocess import run
-from tempfile import TemporaryDirectory
 import sys
 
-checker = Path(__file__).resolve().with_name('integrity.py')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from subprocess import run
+from tempfile import TemporaryDirectory
+
+checker = ROOT / 'integrity.py'
 with TemporaryDirectory() as folder:
     base = Path(folder) / 'trusted.json'
     stage = Path(folder) / 'stage'
     stage.mkdir()
     source = stage / 'demo.py'
-    original = checker.with_name('marked.py').read_bytes()
+    original = (ROOT / 'examples/marked.py').read_bytes()
     source.write_bytes(original)
     copy = stage / 'integrity.py'
     copy.write_bytes(checker.read_bytes())

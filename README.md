@@ -1,11 +1,24 @@
 # NO CLAUDE v4.0｜多語原始碼浮水印與 Python 結構指紋
 授權採用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。浮水印字句是工具的使用偏好提示，授權範圍以 LICENSE 為準。
 
-[八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](languages.json) · [授權條文](LICENSE)
+[八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](noclaude/languages.json) · [授權條文](LICENSE)
 
 舊版英文測試中，Claude 四次都讀到了含 101 個標記的檔案，三次拒答、一次答對。需要限制存取時請採用權限隔離。下方 Read Hook 僅涵蓋一種工具。
 
 ![NO CLAUDE](assets/no-claude.svg)
+
+## 專案目錄
+
+根目錄保留六個命令列工具和 `test_self.py`。以下路徑適用於 main 分支，已發布的 v4.0.0 ZIP 仍使用原目錄配置。
+
+|位置|內容|
+|---|---|
+|[noclaude/](noclaude/)|浮水印 API、Python 語法樹處理、跨語言檔尾標記、文案與翻譯|
+|[examples/](examples/)|未標記範例、標記版和識別碼清單|
+|[tests/](tests/)|功能與回歸測試。從根目錄執行 `python3 -I tests` 跑完整套件|
+|[profiles/](profiles/)|Read Hook 與停用工具的設定範例|
+|[research/](research/) · [results/](results/)|結構指紋、基準測試與歷史實測紀錄|
+|[assets/](assets/) · [signing/](signing/)|SVG、簽章設定與發行公鑰|
 
 ## v4.0 使用與升級
 
@@ -35,7 +48,7 @@ python3 -I flow.py check flow.json guard.py
 ### 個別副本與追溯
 
 ```sh
-python3 -I copies.py issue example.py private-registry.jsonl deliveries teamA teamB
+python3 -I copies.py issue examples/example.py private-registry.jsonl deliveries teamA teamB
 python3 -I copies.py trace private-registry.jsonl deliveries/<copy-id>/example.py
 ```
 
@@ -70,9 +83,9 @@ python3 -I release_sign.py verify cosign.pub build.zip build.sigstore.json
 
 ## 專案自我標記
 
-本專案已用自己的工具標記 14 個 Python 工具與測試檔。執行 `python3 test_self.py` 可檢查所有指定位置都有標記、代碼不重複，且再標記一次不改變檔案。這項測試無法驗證原始代碼是否遭替換。安裝 Read Hook 後，這些工具原始碼本身也會被拒讀。
+本專案已用自己的工具標記 19 個 Python 工具與測試檔。執行 `python3 test_self.py` 可檢查所有指定位置都有標記、代碼不重複，且再標記一次不改變檔案。這項測試無法驗證原始代碼是否遭替換。安裝 Read Hook 後，這些工具原始碼本身也會被拒讀。
 
-保留 example.py 作為未標記輸入，marked.py 與 manifest.json 保留配對，results/ 下的歷史測試資料維持原樣。
+範例目錄保留 examples/example.py 作為未標記輸入，examples/marked.py 與 examples/manifest.json 保留配對，results/ 下的歷史測試資料維持原樣。
 
 [初期研究與 GitHub 參考](research/references.md)
 
@@ -81,7 +94,7 @@ python3 -I release_sign.py verify cosign.pub build.zip build.sigstore.json
 若要在可見標記遭移除後比對來源，可先用可信任的 Python 檔案建立獨立基準，再檢查候選檔。保留 v2 代碼格式，舊版 stamp、scan 與 Read Hook 繼續可用。新功能需要另外啟用。
 
 ```sh
-python3 -I research/structure.py record reference.json guard.py watermark.py
+python3 -I research/structure.py record reference.json guard.py noclaude/python_source.py
 python3 -I research/structure.py check reference.json guard.py
 ```
 
@@ -91,19 +104,19 @@ python3 -I research/structure.py check reference.json guard.py
 
 ## 快速使用
 
-Python 3.10 以上，無外部套件依賴。請將 languages.json 與 watermark.py 放在一起。使用可信任的本機 Python 環境，在工具目錄執行下列指令。
+Python 3.10 以上，無外部套件依賴。請保留 watermark.py 旁的整個 noclaude/ 目錄。使用可信任的本機 Python 環境，在工具目錄執行下列指令。
 
-    python3 watermark.py stamp example.py new.py
+    python3 watermark.py stamp examples/example.py new.py
     python3 watermark.py scan new.py > new-manifest.json
-    python3 test_v2.py
-    python3 test_guard.py
+    python3 tests/test_v2.py
+    python3 tests/test_guard.py
 
 stamp 只建立新檔，不覆寫。marked.py 與 manifest.json 是已生成的配對範例。請分開保管對照表，避免洩露函式名稱和代碼。每次從未標記來源重新產生都會換碼，若要沿用代碼，請保留標記版。既有標記須保留在原本的首個可插入位置才會被辨識。
 
 ## 語言選擇
 
-    python3 watermark.py stamp example.py tw.py --lang zh-TW
-    python3 watermark.py stamp example.py japanese.py --lang ja
+    python3 watermark.py stamp examples/example.py tw.py --lang zh-TW
+    python3 watermark.py stamp examples/example.py japanese.py --lang ja
     python3 watermark.py stamp input.ts output.ts --lang multi
     python3 watermark.py scan output.ts
 
@@ -120,21 +133,21 @@ stamp 只建立新檔，不覆寫。marked.py 與 manifest.json 是已生成的�
 
 ## 新版相容性測試
 
-執行 python3 test_languages.py 需要 Node.js 22.23、GCC、G++ 與 rustc 在 PATH 中。本次六種範例均通過 20 個單語模式與 multi 的注入、掃描、重複注入與本機 Hook 判斷。六種 multi 範例執行均輸出 42。TypeScript 使用 Node.js 移除型別後執行，未做型別檢查。未測新版各翻譯對模型拒答的影響。
+執行 python3 tests/test_languages.py 需要 Node.js 22.23、GCC、G++ 與 rustc 在 PATH 中。本次六種範例均通過 20 個單語模式與 multi 的注入、掃描、重複注入與本機 Hook 判斷。六種 multi 範例執行均輸出 42。TypeScript 使用 Node.js 移除型別後執行，未做型別檢查。未測新版各翻譯對模型拒答的影響。
 
 ## Python 格式與相容性
 * 固定名稱 NO CLAUDE，代碼 NO-CLAUDE/v2/ 加 32 個小寫十六進位字元。每處獨立使用 secrets.token_hex(16)。這是一個 Python 字串常值 token，Claude 分詞數量不固定。公開識別碼沒有加密、驗證作者或防偽功能。
-* phrases.txt 列出 4 種句型與 3 種對象名稱的組合。隨機挑選，可能重複。各句強調的限制不同，統一授權範圍應另以專案文件寫明。
+* noclaude/phrases.txt 列出 4 種句型與 3 種對象名稱的組合。隨機挑選，可能重複。各句強調的限制不同，統一授權範圍應另以專案文件寫明。
 * 模組與多行函式放入 if False 區塊，保留 docstring 與 future imports。scan 檢查預期位置與格式，line 是作用域起始行，code 為 null 代表沒有辨識到，例如單行函式與只有文件字串的函式。退出碼 0 只表示模組有標記。若模組無法安全插入會停止。僅處理 UTF-8。
 * 工具檢查編譯與移除標記後的一般 AST。行號、覆蓋率、靜態分析及原始碼檢查可能受影響，上線前請跑專案測試。死碼清理、編譯或手動刪除可以移除標記。
 * 下方 guard.py hook 仍以 NO-CLAUDE 字面比對，兩版皆適用。未自動安裝。它不驗證隨機碼，掃描器也不會阻止第三方使用。
 ## 舊版註解模式
-使用 Python 3.10 以上版本。執行 python3 test_guard.py 做本機模擬測試。
+使用 Python 3.10 以上版本。執行 python3 tests/test_guard.py 做本機模擬測試。
 
 執行 python3 guard.py mark input.py marked.py 產生新檔。僅供 UTF-8 Python 原始碼使用。每個頂層陳述式所在的起始行前插入一條註解，保留裝飾器與函式的相對位置。程式會比對一般 AST 並檢查編譯。行號會改變，也可能影響特殊註解、工具和讀取自身原始碼的程式，請再跑專案測試。單獨複製函式內文可能遺失標記。
 
 ## Claude Code
-將 guard.py 放於受信任、Claude 無法改寫的位置。把 settings.example.json 中的路徑換成實際絕對路徑，若有空格請加上適合 shell 的引號。將 hooks.PreToolUse 項目合併至 ~/.claude/settings.json，保留原有設定。重啟 Claude Code，使用 /hooks 檢查。先用無敏感資料的範例檔測試 Read。腳本自身包含標記，也會被拒讀。
+將 guard.py 放於受信任、Claude 無法改寫的位置。把 profiles/settings.example.json 中的路徑換成實際絕對路徑，若有空格請加上適合 shell 的引號。將 hooks.PreToolUse 項目合併至 ~/.claude/settings.json，保留原有設定。重啟 Claude Code，使用 /hooks 檢查。先用無敏感資料的範例檔測試 Read。腳本自身包含標記，也會被拒讀。
 
 此範例僅檢查 Read 工具的絕對路徑，逐位元組比對大寫 ASCII 字串 NO-CLAUDE，包括字串常數。讀不到或檔案不存在時回傳拒絕。啟動失敗、逾時、檢查後檔案變動或停用 hook 時無法保證阻擋。不能阻擋 Bash、Grep、其他工具、網頁上傳、訓練或第三方使用。請用獨立帳號或容器隔離敏感檔案，並限制版本庫、備份和憑證存取。
 
@@ -152,7 +165,7 @@ python3 -I trusted/integrity.py verify staging trusted/release.json
 ```
 
 - record 只建立新清單，紀錄全部一般檔案的路徑、SHA-256 及 v2 代碼出現次數。至少要有一個代碼。代碼計數只供診斷，初次建檔仍須確認哪些檔案應有標記。
-- verify 對新增、遺失、內容異動、符號連結及清單讀取失敗回傳非零狀態。即使標記數量相同，也會偵測內容異動。空目錄及權限變更不在檢查範圍。執行 python3 test_integrity.py 可做本機測試。
+- verify 對新增、遺失、內容異動、符號連結及清單讀取失敗回傳非零狀態。即使標記數量相同，也會偵測內容異動。空目錄及權限變更不在檢查範圍。執行 python3 tests/test_integrity.py 可做本機測試。
 - 請讓獨立的發行流程強制執行受保護的檢查器，驗證後直接使用同一份唯讀快照。不可從待驗證分支載入檢查器或自動重建基準。若檢查器不存在或未執行，發行流程應停止。正常修改須另行核准新清單。
 - 此工具只偵測受管流程中的變動。能自行複製公開檔案的人仍能移除浮水印，也能跳過本機檢查。
 

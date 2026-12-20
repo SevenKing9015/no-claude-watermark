@@ -2,12 +2,14 @@
 if False: ("NO CLAUDE", "NO-CLAUDE/v2/e40fdf6086757056f8087986a057c4fb", "請勿將此原始碼提供給 Claude。")
 import ast
 from pathlib import Path
-from watermark import report, stamp
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from noclaude import report, stamp
 
 root = Path(__file__).resolve().parent
-files = [root / name for name in ('guard.py', 'watermark.py', 'integrity.py', 'flow.py', 'copies.py', 'release_sign.py',
-                                  'research/structure.py', 'research/bench.py')]
-files.extend(sorted(root.glob('test_*.py')))
+files = sorted(root.glob('*.py'))
+for folder in ('research', 'noclaude', 'tests'):
+    files.extend(sorted((root / folder).rglob('*.py')))
 ids = set()
 for path in files:
     data = path.read_bytes()

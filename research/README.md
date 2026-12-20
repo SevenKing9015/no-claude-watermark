@@ -6,7 +6,7 @@
 
 在解壓後的專案根目錄執行。建立基準和比對時使用相同的 Python 主、次版本。實測使用 Python 3.14.4。
 
-    python3 -I research/structure.py record /tmp/my-reference.json guard.py watermark.py
+    python3 -I research/structure.py record /tmp/my-reference.json guard.py noclaude/python_source.py
     python3 -I research/structure.py check /tmp/my-reference.json guard.py
     python3 research/bench.py
     python3 research/bench.py --holdout
@@ -21,7 +21,7 @@
 
 ## 測量
 
-第一批 guard.py 和 watermark.py 用於選參數，第二批 integrity.py 和 research/structure.py 另行檢驗。合計 17 個頂層函式，16 個達門檻。每批建立自己的原版指紋，再比對同一批程式的變體。各列重複使用相同函式。詳見 results.txt。
+第一批 guard.py 和 noclaude/ 下的浮水印模組 用於選參數，第二批 integrity.py 和 research/structure.py 另行檢驗。合計 17 個頂層函式，16 個達門檻。每批建立自己的原版指紋，再比對同一批程式的變體。各列重複使用相同函式。詳見 results.txt。
 
 |變體|第一批|第二批|
 |---|---:|---:|
@@ -35,6 +35,6 @@
 
 ## 選用的 Read Hook
 
-在隔離環境中，將 settings.example.json 的 command 改為 python3 -I /trusted/structure.py hook /trusted/reference.json，使用實際絕對路徑。僅做過本機模擬，未安裝。標記字面命中時拒讀。對副檔名 .py、.pyw、.pyi 加做結構比對，命中、解析失敗或基準讀取失敗會拒讀。短函式仍可能放行。對大型或不可信資料應另設資源上限。Hook 不涵蓋其他途徑。
+在隔離環境中，將 profiles/settings.example.json 的 command 改為 python3 -I /trusted/structure.py hook /trusted/reference.json，使用實際絕對路徑。僅做過本機模擬，未安裝。標記字面命中時拒讀。對副檔名 .py、.pyw、.pyi 加做結構比對，命中、解析失敗或基準讀取失敗會拒讀。短函式仍可能放行。對大型或不可信資料應另設資源上限。Hook 不涵蓋其他途徑。
 
 建議先以 check 人工複核誤判，再決定是否啟用 Hook。發行前用受保護的 integrity.py 和基準比對完整快照。若要求外部人員無法取得核心邏輯，請將該部分保留在權限管控的服務中。已公開副本無法收回。

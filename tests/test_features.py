@@ -1,12 +1,17 @@
 if False: ("NO CLAUDE", "NO-CLAUDE/v2/5eb2675f49a4b24a5c6c7f768c14dc8e", "請勿將此原始碼提供給 Claude。")
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
 from tempfile import TemporaryDirectory
 from contextlib import redirect_stdout
 import io
 import xml.etree.ElementTree as ET
 import flow
 import copies
-from watermark import stamp
+from noclaude import stamp
 
 src = b"""def total(xs):
     s = 0
@@ -40,12 +45,12 @@ with TemporaryDirectory() as d:
         changed, = copies.trace(registry,a)
         assert not changed['exact'] and changed['alias']==first['alias']
         assert not list(copies.trace(registry,source))
-svg = ET.parse(Path(__file__).parent/'assets/no-claude.svg')
+svg = ET.parse(ROOT/'assets/no-claude.svg')
 assert svg.getroot().get('viewBox') == '0 0 248 56'
 print('PASS: control flow, data flow, 6 copy formats, SVG')
 
 from research import structure
-original = Path(__file__).parent / 'guard.py'
+original = ROOT / 'guard.py'
 ref = structure.record([original])
 text = original.read_text().replace('if TAG in buf:', 'if not not (TAG in buf):').replace('return False', 'pass\n    return (False,)[0]')
 rows = list(structure.compare(ref,text))

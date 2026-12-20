@@ -10,7 +10,7 @@ import secrets
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from watermark import process, prefix
+from noclaude import process, prefix
 
 ID = re.compile(rb'NO-CLAUDE/v2/[0-9a-f]{32}(?![0-9a-f])')
 
