@@ -74,4 +74,4 @@ python3 -I trusted/integrity.py verify staging trusted/release.json
 
 ---
 
-開發協作與測試：OpenAI Codex（GPT-6）😏
+開發協作與測試：OpenAI Codex（專案指定署名「GPT-6.3-Astra」）😏
