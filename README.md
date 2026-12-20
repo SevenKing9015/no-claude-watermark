@@ -1,4 +1,4 @@
-# NO CLAUDE v4.0｜多語原始碼浮水印與 Python 結構指紋
+# NO CLAUDE v4.1｜多語原始碼浮水印與 Python 結構指紋
 授權採用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。浮水印字句是工具的使用偏好提示，授權範圍以 LICENSE 為準。
 
 [八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](noclaude/languages.json) · [授權條文](LICENSE)
@@ -9,7 +9,7 @@
 
 ## 專案目錄
 
-根目錄保留六個命令列工具和 `test_self.py`。以下路徑適用於 main 分支，已發布的 v4.0.0 ZIP 仍使用原目錄配置。
+根目錄保留六個命令列工具和 `test_self.py`。從 v4.1.0 起，正式版 ZIP 與原始碼使用相同的分層目錄。解壓後請保留整個 no-claude-watermark 目錄。
 
 |位置|內容|
 |---|---|
@@ -56,14 +56,14 @@ python3 -I copies.py trace private-registry.jsonl deliveries/<copy-id>/example.p
 
 ### 驗證發布檔
 
-使用 Cosign 3.1.7，下載 Release 的專案 ZIP、.sigstore.json 與 v4.0.0.pub。先由獨立可信管道核對公鑰檔的 SHA-256，再使用已信任的驗證工具。GitHub 自動產生的 Source code 壓縮檔不在簽章範圍。
+使用 Cosign 3.1.7，下載 Release 的專案 ZIP、.sigstore.json 與 v4.1.0.pub。先由獨立可信管道核對公鑰檔的 SHA-256，再使用已信任的驗證工具。GitHub 自動產生的 Source code 壓縮檔不在簽章範圍。
 
 ```sh
-sha256sum v4.0.0.pub
-cosign verify-blob --key v4.0.0.pub --rekor-threshold=0 --timestamp-threshold=0 --bundle no-claude-v4.0.0.sigstore.json no-claude-v4.0.0.zip
+sha256sum v4.1.0.pub
+cosign verify-blob --key v4.1.0.pub --rekor-threshold=0 --timestamp-threshold=0 --bundle no-claude-v4.1.0.sigstore.json no-claude-v4.1.0.zip
 ```
 
-公鑰檔 SHA-256 為 `9ca730c921f9cb9190afea3a7069b7b5bd8604c0852be691f070d268c8fd0faa`。這是單次發行金鑰，未使用透明日誌、時間戳或 GitHub 身分憑證。隨附公鑰本身不能證明發行人身分。可用自己的 Cosign 金鑰執行以下本機流程。
+公鑰檔 SHA-256 為 `cf8623f4a6c189ed60786e42de4cd4da60bba42755acc82082dbbd830bdd3b3c`。這是單次發行金鑰，未使用透明日誌、時間戳或 GitHub 身分憑證。隨附公鑰本身不能證明發行人身分。可用自己的 Cosign 金鑰執行以下本機流程。
 
 ```sh
 python3 -I release_sign.py sign /private/cosign.key build.zip build.sigstore.json
