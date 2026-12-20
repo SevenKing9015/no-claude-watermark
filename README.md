@@ -1,5 +1,8 @@
 # NO CLAUDE v4.1｜多語原始碼浮水印與 Python 結構指紋
-授權採用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。浮水印字句是工具的使用偏好提示，授權範圍以 LICENSE 為準。
+
+感謝 The Shop 發布 [MIT + NO CLAUDE License（MITNC-1.0）](https://github.com/the-shop/mitnc)。本專案採用[原版授權條文](https://github.com/the-shop/mitnc/blob/main/LICENSE)，依上游指引將著作權人改為 SevenKing9015。
+
+NO CLAUDE 是獨立開發的技術延伸專案，提供原始碼浮水印、結構指紋比對、副本追溯與選用的存取控制。浮水印用於表達使用偏好，實際授權範圍以[本專案的 LICENSE](LICENSE) 為準。
 
 [八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](noclaude/languages.json) · [授權條文](LICENSE)
 
