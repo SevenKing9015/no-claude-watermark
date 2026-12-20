@@ -1,0 +1,16 @@
+baseline at .70 9 at .60 9 / 9 min 1.0
+clean at .70 9 at .60 9 / 9 min 1.0
+rename at .70 9 at .60 9 / 9 min 1.0
+reorder at .70 9 at .60 9 / 9 min 1.0
+extra at .70 9 at .60 9 / 9 min 0.8571
+rewrite at .70 5 at .60 9 / 9 min 0.6102
+stdlib 157 files 0 / 2751 max 0.1095
+hook PASS
+baseline at .70 7 at .60 7 / 7 min 1.0
+clean at .70 7 at .60 7 / 7 min 1.0
+rename at .70 7 at .60 7 / 7 min 1.0
+reorder at .70 7 at .60 7 / 7 min 1.0
+extra at .70 7 at .60 7 / 7 min 0.8571
+rewrite at .70 4 at .60 6 / 7 min 0.5521
+stdlib 157 files 0 / 2751 max 0.125
+hook PASS

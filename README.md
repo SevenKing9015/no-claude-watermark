@@ -1,9 +1,22 @@
-# NO CLAUDE v2.1｜多語原始碼浮水印
+# NO CLAUDE v3.0｜多語原始碼浮水印與 Python 結構指紋
 授權採用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。浮水印字句是工具的使用偏好提示，授權範圍以 LICENSE 為準。
 
 [八次 Claude Code 實測與回覆](results/v2.0/README.md) · [20 種語言版本](languages.json) · [授權條文](LICENSE)
 
 舊版英文測試中，Claude 四次都讀到了含 101 個標記的檔案，三次拒答、一次答對。需要限制存取時請採用權限隔離。下方 Read Hook 僅涵蓋一種工具。
+
+## v3.0 結構指紋
+
+若要在可見標記遭移除後比對來源，可先用可信任的 Python 檔案建立獨立基準，再檢查候選檔。保留 v2 代碼格式，舊版 stamp、scan 與 Read Hook 繼續可用。新功能需要另外啟用。
+
+```sh
+python3 -I research/structure.py record reference.json guard.py watermark.py
+python3 -I research/structure.py check reference.json guard.py
+```
+
+範例以原檔自我比對，預期輸出 match 為 true，結束碼為 1。正式環境請把基準與檢查器放在獨立、唯讀的位置。相似度僅供人工複核，無法證明著作權歸屬。短函式可能沒有足夠特徵。其他五種程式語言仍只支援原本的檔案級標記。
+
+[指紋原理、重現步驟及選用 Hook](research/README.md) · [測試輸出](research/results.txt)
 
 ## 快速使用
 

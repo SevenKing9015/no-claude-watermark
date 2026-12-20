@@ -1,0 +1,102 @@
+"""Python source similarity check. Never imports the target."""
+import argparse
+import ast
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+VERSION = f"shape-1-w6/{sys.version_info.major}.{sys.version_info.minor}"
+WIDTH = 6
+MIN_FEATURES = 40
+THRESHOLD = 0.60
+
+
+class Normalize(ast.NodeTransformer):
+    def visit_If(self, node):
+        if (isinstance(node.test, ast.Constant) and node.test.value is False
+                and not node.orelse and len(node.body) == 1
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Tuple)):
+            parts = node.body[0].value.elts
+            if (len(parts) == 3 and all(isinstance(p, ast.Constant) for p in parts)
+                    and parts[0].value == 'NO CLAUDE'
+                    and str(parts[1].value).startswith('NO-CLAUDE/v2/')):
+                return None
+        return self.generic_visit(node)
+
+
+def features(data):
+    tree = Normalize().visit(ast.parse(data))
+    for fn in ast.walk(tree):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        # Preorder node types and child counts omit identifiers and literal values.
+        tokens = []
+        stack = [fn]
+        while stack:
+            node = stack.pop()
+            children = list(ast.iter_child_nodes(node))
+            tokens.append(f'{type(node).__name__}:{len(children)}')
+            stack.extend(reversed(children))
+        windows = {hashlib.sha256(' '.join(tokens[i:i+WIDTH]).encode()).hexdigest()[:32]
+                   for i in range(len(tokens) - WIDTH + 1)}
+        if len(windows) >= MIN_FEATURES:
+            yield fn.lineno, windows
+
+
+def record(paths):
+    refs = [sorted(w) for path in paths for _, w in features(path.read_bytes())]
+    if not refs:
+        raise ValueError('No eligible functions')
+    return {'version': VERSION, 'functions': refs}
+
+
+def compare(ref, data):
+    if ref['version'] != VERSION or not ref['functions']:
+        raise ValueError('Missing or incompatible reference')
+    sets = [set(row) for row in ref['functions']]
+    if any(len(s) < MIN_FEATURES for s in sets):
+        raise ValueError('Incomplete reference')
+    for line, w in features(data):
+        score = max(len(w & s) / len(w | s) for s in sets)
+        yield {'line': line, 'similarity': round(score, 4), 'match': score >= THRESHOLD}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('action', choices=['record','check','hook'])
+    p.add_argument('reference', type=Path)
+    p.add_argument('files', type=Path, nargs='*')
+    args = p.parse_args()
+    if args.action == 'record':
+        ref = record(args.files)
+        with args.reference.open('x') as f:
+            json.dump(ref, f)
+        return 0
+    if args.action == 'check':
+        if len(args.files) != 1:
+            p.error('check requires one file')
+        rows = list(compare(json.loads(args.reference.read_bytes()), args.files[0].read_bytes()))
+        print(json.dumps(rows, indent=2))
+        return 2 if not rows else int(any(r['match'] for r in rows))
+    try:
+        path = Path(json.load(sys.stdin)['tool_input']['file_path'])
+        if not path.is_absolute() or not path.is_file():
+            raise ValueError('Invalid file')
+        data = path.read_bytes()
+        deny = b'NO-CLAUDE' in data
+        if path.suffix.lower() in ('.py', '.pyw', '.pyi'):
+            ref = json.loads(args.reference.read_bytes())
+            deny = deny or any(r['match'] for r in compare(ref, data))
+    except Exception:
+        deny = True
+    if deny:
+        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse',
+            'permissionDecision': 'deny', 'permissionDecisionReason':
+            'Protected marker, similar Python function or inspection error'}}))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
