@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "^Read$",
+      "hooks": [{
+        "type": "command",
+        "command": "python3 /ABSOLUTE/PATH/guard.py hook"
+      }]
+    }]
+  }
+}
